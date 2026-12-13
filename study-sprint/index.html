@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A quiet, local-first focus timer with a small task list and session history.">
+  <meta name="theme-color" content="#f3f1e9">
+  <title>Study Sprint — Focus Timer</title>
+  <style>
+    :root { color-scheme: light; --ink:#182a2a; --muted:#60716d; --paper:#f3f1e9; --card:#fffefa; --line:#dedfd5; --green:#245e50; --green-dark:#174438; --lime:#d8ef9a; --peach:#f5c3a7; --shadow:0 20px 55px rgba(24,42,42,.08); }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--ink); background:radial-gradient(ellipse at 12% 4%,#e5e9d8 0,transparent 35rem),var(--paper); font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color:inherit; }
+    button,input { font:inherit; }
+    button { cursor:pointer; }
+    .wrap { width:min(1080px,calc(100% - 36px)); margin:0 auto; padding:32px 0 52px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:18px; margin-bottom:34px; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:-.03em; }
+    .brand-mark { display:grid; place-items:center; width:42px; height:42px; border-radius:14px; color:var(--green-dark); background:var(--lime); font-size:21px; }
+    .top-note { color:var(--muted); font-size:14px; }
+    .hero { display:grid; grid-template-columns:1.1fr .9fr; gap:22px; align-items:stretch; }
+    .panel { background:var(--card); border:1px solid rgba(24,42,42,.06); border-radius:26px; box-shadow:var(--shadow); }
+    .timer-panel { padding:clamp(24px,5vw,48px); text-align:center; overflow:hidden; position:relative; }
+    .timer-panel:before { content:""; position:absolute; width:260px; height:260px; border-radius:50%; background:var(--lime); opacity:.25; top:-185px; right:-80px; }
+    .eyebrow { position:relative; color:var(--green); text-transform:uppercase; letter-spacing:.14em; font-size:12px; font-weight:800; }
+    h1 { margin:8px 0 3px; font-size:clamp(28px,4vw,40px); letter-spacing:-.05em; }
+    .subtitle { margin:0; color:var(--muted); }
+    .mode-tabs { display:flex; justify-content:center; gap:8px; margin:25px auto 10px; }
+    .mode { border:1px solid transparent; border-radius:999px; padding:9px 15px; background:transparent; color:var(--muted); font-size:14px; font-weight:700; }
+    .mode[aria-pressed="true"] { background:#e9efe3; border-color:#d4dfcc; color:var(--green-dark); }
+    .dial { width:min(270px,65vw); aspect-ratio:1; margin:15px auto 22px; display:grid; place-items:center; border-radius:50%; background:conic-gradient(var(--green) var(--progress,0%),#e8e9df 0); position:relative; }
+    .dial:before { content:""; position:absolute; inset:11px; border-radius:50%; background:var(--card); }
+    .time { position:relative; z-index:1; }
+    .digits { font-size:clamp(54px,9vw,76px); font-variant-numeric:tabular-nums; letter-spacing:-.07em; line-height:1; font-weight:760; }
+    .time-label { margin-top:10px; color:var(--muted); font-size:14px; }
+    .controls { display:flex; justify-content:center; align-items:center; gap:10px; }
+    .primary { border:0; border-radius:14px; padding:13px 29px; background:var(--green); color:white; font-weight:800; min-width:145px; box-shadow:0 7px 16px rgba(36,94,80,.18); }
+    .primary:hover { background:var(--green-dark); }
+    .quiet { border:1px solid var(--line); border-radius:14px; padding:12px 17px; background:var(--card); color:var(--ink); font-weight:700; }
+    .quiet:hover,.mode:hover { border-color:#a8b7a9; }
+    .side { display:grid; gap:22px; grid-template-rows:auto 1fr; }
+    .task-panel,.stats-panel { padding:25px; }
+    .section-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:14px; }
+    h2 { margin:0; font-size:21px; letter-spacing:-.035em; }
+    .small { color:var(--muted); font-size:13px; }
+    .task-form { display:flex; gap:8px; }
+    .task-form input { min-width:0; flex:1; border:1px solid var(--line); border-radius:12px; padding:11px 12px; background:#fff; color:var(--ink); }
+    .task-form input:focus { outline:3px solid #d8ef9a; border-color:var(--green); }
+    .add { width:44px; border:0; border-radius:12px; background:var(--lime); color:var(--green-dark); font-size:22px; font-weight:800; }
+    .tasks { list-style:none; padding:0; margin:15px 0 0; display:grid; gap:8px; }
+    .task { display:flex; gap:10px; align-items:center; padding:10px 11px; border:1px solid #eeeee7; border-radius:12px; }
+    .task input { width:18px; height:18px; accent-color:var(--green); }
+    .task span { flex:1; overflow-wrap:anywhere; }
+    .task.done span { color:#8a9690; text-decoration:line-through; }
+    .delete { border:0; background:transparent; color:#7a8580; font-size:18px; padding:2px 6px; border-radius:7px; }
+    .delete:hover { color:#9f4634; background:#f9e8df; }
+    .empty { color:var(--muted); font-size:14px; padding:12px 2px; }
+    .stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:15px; }
+    .stat { border-radius:15px; padding:15px; background:#f1f3ec; }
+    .stat strong { display:block; font-size:25px; letter-spacing:-.04em; }
+    .stat span { color:var(--muted); font-size:13px; }
+    .focus-note { margin:17px 0 0; padding:14px 15px; border-radius:14px; background:#fff4eb; color:#675348; font-size:14px; }
+    footer { display:flex; justify-content:space-between; gap:15px; margin-top:25px; color:var(--muted); font-size:13px; }
+    footer a { color:var(--green); font-weight:700; }
+    @media(max-width:760px) { .wrap{width:min(560px,calc(100% - 24px));padding-top:20px}.hero{grid-template-columns:1fr}.side{grid-template-rows:auto auto}header{margin-bottom:22px}.top-note{max-width:150px;text-align:right}.timer-panel{padding:27px 18px}.task-panel,.stats-panel{padding:20px}footer{flex-direction:column} }
+    @media(prefers-reduced-motion:no-preference) { button{transition:background-color .16s ease,border-color .16s ease,transform .16s ease}.primary:active,.add:active{transform:scale(.97)} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">◷</span><span>Study Sprint</span></div>
+      <div class="top-note">A small timer for one thing at a time.</div>
+    </header>
+    <main>
+      <div class="hero">
+        <section class="panel timer-panel" aria-labelledby="page-title">
+          <div class="eyebrow">Make room for focus</div>
+          <h1 id="page-title">Start with one sprint.</h1>
+          <p class="subtitle">Pick a pace, choose one task, and begin.</p>
+          <div class="mode-tabs" role="group" aria-label="Timer length">
+            <button class="mode" data-minutes="25" aria-pressed="true">25 min</button>
+            <button class="mode" data-minutes="50" aria-pressed="false">50 min</button>
+            <button class="mode" data-minutes="5" aria-pressed="false">Short break</button>
+          </div>
+          <div class="dial" id="dial" role="timer" aria-live="off" aria-label="25 minutes remaining">
+            <div class="time"><div class="digits" id="digits">25:00</div><div class="time-label" id="time-label">FOCUS SESSION</div></div>
+          </div>
+          <div class="controls">
+            <button class="primary" id="start-button">Start sprint</button>
+            <button class="quiet" id="reset-button">Reset</button>
+          </div>
+          <p class="small" id="session-hint" aria-live="polite" style="margin:16px 0 0">Your progress stays in this browser.</p>
+        </section>
+        <div class="side">
+          <section class="panel task-panel" aria-labelledby="tasks-title">
+            <div class="section-head"><h2 id="tasks-title">Today's list</h2><span class="small" id="task-count">0 tasks</span></div>
+            <form class="task-form" id="task-form">
+              <label for="task-input" class="small" style="position:absolute;left:-9999px">Add a task</label>
+              <input id="task-input" maxlength="90" placeholder="What will you work on?" autocomplete="off">
+              <button class="add" aria-label="Add task" title="Add task">+</button>
+            </form>
+            <ul class="tasks" id="tasks"></ul>
+          </section>
+          <section class="panel stats-panel" aria-labelledby="stats-title">
+            <div class="section-head"><h2 id="stats-title">Your rhythm</h2><span class="small">saved on this device</span></div>
+            <div class="stats-grid">
+              <div class="stat"><strong id="sessions-stat">0</strong><span>focus sprints done</span></div>
+              <div class="stat"><strong id="minutes-stat">0</strong><span>focus minutes logged</span></div>
+            </div>
+            <p class="focus-note">One session is enough to make a start. Take a short break when the timer ends, then decide what comes next.</p>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer><span>Study Sprint · a lightweight, local-first study aid</span><a href="../">Back to Wenbang's portfolio</a></footer>
+  </div>
+  <script>
+    (() => {
+      const KEY = 'study-sprint-v1';
+      const presets = { focus: 25, long: 50, break: 5 };
+      const saved = readState();
+      let state = { tasks: [], sessions: 0, focusMinutes: 0, mode: 'focus', duration: 25, remaining: 1500, running: false, endsAt: 0, ...saved };
+      let tickId = 0;
+      const $ = (id) => document.getElementById(id);
+      const buttons = [...document.querySelectorAll('.mode')];
+      function readState() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
+      function persist() { localStorage.setItem(KEY, JSON.stringify(state)); }
+      function format(seconds) { const m = Math.floor(seconds / 60); const s = seconds % 60; return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; }
+      function updateTimer() {
+        if (state.running) state.remaining = Math.max(0, Math.ceil((state.endsAt - Date.now()) / 1000));
+        $('digits').textContent = format(state.remaining);
+        $('dial').style.setProperty('--progress', `${((state.duration * 60 - state.remaining) / (state.duration * 60)) * 100}%`);
+        $('dial').setAttribute('aria-label', `${Math.ceil(state.remaining / 60)} minutes ${state.remaining % 60} seconds remaining`);
+        $('start-button').textContent = state.running ? 'Pause sprint' : (state.remaining < state.duration * 60 ? 'Resume sprint' : 'Start sprint');
+        $('time-label').textContent = state.mode === 'break' ? 'SHORT BREAK' : 'FOCUS SESSION';
+        buttons.forEach((button) => button.setAttribute('aria-pressed', String(Number(button.dataset.minutes) === state.duration)));
+      }
+      function renderTasks() {
+        const list = $('tasks'); list.replaceChildren();
+        if (!state.tasks.length) { const item = document.createElement('li'); item.className = 'empty'; item.textContent = 'Your list is clear. Add one small next step.'; list.append(item); }
+        state.tasks.forEach((task) => {
+          const item = document.createElement('li'); item.className = `task${task.done ? ' done' : ''}`;
+          const check = document.createElement('input'); check.type = 'checkbox'; check.checked = task.done; check.setAttribute('aria-label', `Mark ${task.text} ${task.done ? 'not done' : 'done'}`);
+          check.addEventListener('change', () => { task.done = check.checked; persist(); renderTasks(); });
+          const text = document.createElement('span'); text.textContent = task.text;
+          const remove = document.createElement('button'); remove.className = 'delete'; remove.type = 'button'; remove.textContent = '×'; remove.setAttribute('aria-label', `Delete ${task.text}`);
+          remove.addEventListener('click', () => { state.tasks = state.tasks.filter((entry) => entry.id !== task.id); persist(); renderTasks(); });
+          item.append(check, text, remove); list.append(item);
+        });
+        const pending = state.tasks.filter((task) => !task.done).length;
+        $('task-count').textContent = `${pending} left · ${state.tasks.length} total`;
+      }
+      function completeSession() {
+        state.running = false; state.remaining = 0;
+        if (state.mode !== 'break') { state.sessions += 1; state.focusMinutes += state.duration; }
+        persist(); clearInterval(tickId); tickId = 0; renderStats(); updateTimer();
+        $('session-hint').textContent = state.mode === 'break' ? 'Break complete. Ready for another sprint?' : 'Sprint complete. Take a breath before the next one.';
+        document.title = 'Sprint complete · Study Sprint';
+      }
+      function renderStats() { $('sessions-stat').textContent = state.sessions; $('minutes-stat').textContent = state.focusMinutes; }
+      buttons.forEach((button) => button.addEventListener('click', () => {
+        if (state.running) return;
+        state.duration = Number(button.dataset.minutes); state.remaining = state.duration * 60;
+        state.mode = state.duration === presets.break ? 'break' : 'focus'; state.endsAt = 0;
+        $('session-hint').textContent = state.mode === 'break' ? 'A short pause, then back when you are ready.' : 'Your progress stays in this browser.';
+        persist(); updateTimer();
+      }));
+      $('start-button').addEventListener('click', () => {
+        if (state.running) { state.remaining = Math.max(0, Math.ceil((state.endsAt - Date.now()) / 1000)); state.running = false; clearInterval(tickId); tickId = 0; $('session-hint').textContent = 'Paused. Pick up whenever you are ready.'; }
+        else if (state.remaining <= 0) { state.remaining = state.duration * 60; state.endsAt = 0; }
+        else { state.running = true; state.endsAt = Date.now() + state.remaining * 1000; $('session-hint').textContent = 'Keep going. You can pause at any time.'; tickId = setInterval(() => { if (state.endsAt <= Date.now()) completeSession(); else updateTimer(); persist(); }, 250); }
+        persist(); updateTimer();
+      });
+      $('reset-button').addEventListener('click', () => { state.running = false; clearInterval(tickId); tickId = 0; state.remaining = state.duration * 60; state.endsAt = 0; $('session-hint').textContent = 'Timer reset. Your task list and history are saved.'; persist(); updateTimer(); });
+      $('task-form').addEventListener('submit', (event) => { event.preventDefault(); const input = $('task-input'); const text = input.value.trim(); if (!text) { input.focus(); return; } state.tasks.push({ id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, text, done: false }); input.value = ''; persist(); renderTasks(); input.focus(); });
+      if (state.running && state.endsAt > Date.now()) { state.remaining = Math.ceil((state.endsAt - Date.now()) / 1000); tickId = setInterval(() => { if (state.endsAt <= Date.now()) completeSession(); else { updateTimer(); persist(); } }, 250); }
+      else if (state.running) { state.running = false; state.remaining = 0; completeSession(); }
+      renderTasks(); renderStats(); updateTimer();
+    })();
+  </script>
+</body>
+</html>
