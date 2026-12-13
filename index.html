@@ -3,32 +3,71 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A personal homepage introducing its author.">
-  <title>147258369-cwb | My Homepage</title>
+  <meta name="description" content="Wenbang Cong's portfolio: studies, small web projects, and course work.">
+  <title>Wenbang Cong — Portfolio</title>
   <style>
-    :root { color-scheme: light; --ink: #192b3a; --muted: #526575; --accent: #1a746d; --paper: #f5f7f3; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 1.05rem/1.7 system-ui, sans-serif; }
-    main { max-width: 760px; margin: 12vh auto; padding: 2.5rem; }
-    .eyebrow { color: var(--accent); font-size: .85rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-    h1 { margin: .35rem 0 1rem; font-size: clamp(2.5rem, 8vw, 4.5rem); line-height: 1.05; letter-spacing: -.04em; }
-    p { max-width: 58ch; color: var(--muted); }
-    .note { margin-top: 2.5rem; padding: 1rem 1.2rem; border-left: 3px solid var(--accent); background: white; }
-    a { color: var(--accent); }
+    :root { color-scheme: light; --ink:#182a2a; --muted:#5d6f6a; --paper:#f4f3ec; --card:#fffefa; --line:#e2e2d8; --green:#245e50; --lime:#d8ef9a; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:radial-gradient(ellipse at 8% 0,#e6ebdc 0,transparent 32rem),var(--paper); color:var(--ink); font:17px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .wrap { width:min(880px,calc(100% - 36px)); margin:0 auto; padding:56px 0 64px; }
+    .eyebrow { color:var(--green); font-size:12px; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
+    h1 { margin:10px 0 14px; font-size:clamp(34px,6vw,54px); line-height:1.04; letter-spacing:-.05em; }
+    .lede { max-width:56ch; color:var(--muted); margin:0 0 8px; }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 44px; padding:0; list-style:none; }
+    .chips li { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:6px 13px; font-size:13px; color:var(--muted); }
+    h2 { margin:0 0 6px; font-size:13px; letter-spacing:.15em; text-transform:uppercase; color:var(--green); }
+    .section-intro { margin:0 0 20px; color:var(--muted); font-size:15px; }
+    .project { background:var(--card); border:1px solid rgba(24,42,42,.07); border-radius:20px; padding:26px 26px 22px; margin-bottom:18px; }
+    .project h3 { margin:0 0 4px; font-size:24px; letter-spacing:-.035em; }
+    .tag { display:inline-block; font-size:12px; font-weight:700; color:var(--green); background:#eaf0e2; border-radius:999px; padding:3px 10px; margin-bottom:12px; }
+    .project p { margin:0 0 12px; color:var(--muted); }
+    .project ul { margin:0 0 16px; padding-left:20px; color:var(--muted); font-size:15px; }
+    .links { display:flex; flex-wrap:wrap; gap:16px; font-weight:700; font-size:15px; }
+    .links a { color:var(--green); }
+    .meta { margin-top:14px; padding-top:12px; border-top:1px dashed var(--line); color:var(--muted); font-size:14px; }
+    footer { margin-top:44px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; }
+    footer a { color:var(--green); font-weight:700; }
+    @media(max-width:620px){ .wrap{padding:32px 0 48px} .project{padding:20px} }
   </style>
 </head>
 <body>
-  <main>
-    <div class="eyebrow">A little corner of the web</div>
-    <h1>Hello, I’m 147258369-cwb.</h1>
-    <p>I’m a student who enjoys learning about technology and finding out how things work. I recently started using Git to save changes to my work and share them on GitHub.</p>
-    <p>I’m also learning how AI assistants can find useful information and use it to answer questions. I like trying new tools and learning by doing.</p>
-    <div class="note"><strong>Currently curious about:</strong> Git, AI tools, and building simple web pages.</div>
-    <section aria-labelledby="contributions-title">
-      <h2 id="contributions-title">What I’m working on</h2>
-      <p>I’m learning by doing: practicing Git commits and GitHub, exploring how AI assistants find information, and building this small homepage.</p>
-    </section>
-    <p><a href="https://github.com/147258369-cwb">Visit my GitHub profile</a></p>
-  </main>
+  <div class="wrap">
+    <div class="eyebrow">Portfolio</div>
+    <h1>Hello, I'm Wenbang Cong.</h1>
+    <p class="lede">A student at Great Bay University learning to build small web tools and agent-assisted projects. I care about things that run without extra setup: one file, one clear job, and a result I can check myself.</p>
+    <ul class="chips"><li>HTML / CSS / JavaScript</li><li>Three.js</li><li>Git &amp; GitHub Pages</li><li>AI-assisted prototyping</li></ul>
+
+    <h2>Projects</h2>
+    <p class="section-intro">Two entries: a personal project I built on my own, and a course team project where I published the release.</p>
+
+    <article class="project">
+      <div class="tag">Personal project</div>
+      <h3>Study Sprint</h3>
+      <p>A focus timer for turning an open-ended study session into one manageable block. It has 25- and 50-minute sprints, a five-minute break, a small task list, and a session counter. Timer state, tasks, and totals stay in the browser's localStorage, so there is no account and no server.</p>
+      <ul>
+        <li>Problem: long study sessions have no obvious start or end, so it is easy to drift.</li>
+        <li>My contribution: wrote the page, the timer state machine, the task list, and the saved history by myself.</li>
+        <li>How I checked it: opened the live page signed out, started and paused a sprint, added and completed tasks, and confirmed the counters update.</li>
+        <li>Next: add a short end-of-sprint note so the history shows what each sprint was for.</li>
+      </ul>
+      <div class="links"><a href="./study-sprint/">Live demo</a><a href="https://github.com/147258369-cwb/147258369-cwb.github.io/tree/main/study-sprint">Source</a></div>
+    </article>
+
+    <article class="project">
+      <div class="tag">Team project · Week 05</div>
+      <h3>Milk Frog Park: Midnight Milk Candy</h3>
+      <p>A first-person browser game built with Three.js: collect 24 milk candy pieces in an abandoned children's park, avoid four frogs that keep following you, and leave through the emergency exit before your awareness runs out. Single level, three to six minutes per run, desktop keyboard and mouse.</p>
+      <ul>
+        <li>Problem: make a short horror game using a friendly children's-park setting as the contrast.</li>
+        <li>My contribution: I own the repository and published the release: set up the GitHub Pages deployment (deploy from branch, main, root), confirmed the live entry works, and coordinated the merged work from the team.</li>
+        <li>How I checked it: opened the published URL signed out and confirmed the main menu, start game, and demo mode all load.</li>
+        <li>Next: the team still needs real outside playtesters and a short demo video.</li>
+      </ul>
+      <div class="links"><a href="https://147258369-cwb.github.io/milk-frog-park-w05/">Live demo</a><a href="https://github.com/147258369-cwb/milk-frog-park-w05">Source</a></div>
+      <div class="meta">Team release and full build notes live in the shared repository README.</div>
+    </article>
+
+    <footer><span>Built with plain HTML and CSS. No trackers, no build step.</span><a href="https://github.com/147258369-cwb">GitHub profile</a></footer>
+  </div>
 </body>
 </html>

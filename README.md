@@ -1,13 +1,26 @@
-# My homepage
+# My portfolio
 
-This folder contains the source for my personal homepage. It is a simple HTML page and does not need extra software or a build step.
+The source for my personal homepage and the projects it links to, published with GitHub Pages at https://147258369-cwb.github.io/.
 
-## Preview
+## Contents
 
-Open `index.html` in a web browser to see the page on your computer.
+- `index.html`: the portfolio homepage with the Projects section.
+- `study-sprint/`: Study Sprint, a local-first focus timer (HTML, CSS, vanilla JavaScript). Its own README is inside that folder.
 
-## Publish
+## Preview locally
 
-The page is not published yet. To put it online, create a public repository named `147258369-cwb.github.io`, add `index.html` at the top level, and turn on GitHub Pages in the repository settings. Follow GitHub's official Pages guide and sign in yourself when asked.
+Open `index.html` in a browser, or serve the folder with any static server:
 
-The page shares only a short introduction and a link to my GitHub profile. Do not add private details such as a student ID, passwords, or private homework.
+```bash
+python -m http.server 8000
+```
+
+Then open http://127.0.0.1:8000/ for the homepage and http://127.0.0.1:8000/study-sprint/ for the timer.
+
+## Publishing
+
+Pages deploys from the `main` branch, root folder. Pushing to `main` updates the site after the Pages workflow finishes.
+
+## Privacy
+
+The homepage shares only a short introduction, project descriptions, and public repository links. It contains no student ID, password, token, or private homework.
