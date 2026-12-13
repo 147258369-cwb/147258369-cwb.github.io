@@ -24,7 +24,11 @@ The timer state, task list, and session totals are stored in this browser's `loc
 
 ## How I checked it
 
-After publishing, I tested the live page in a signed-out browser. I checked that it loads over HTTPS, the timer starts and pauses, task items can be added and completed, and the session history renders. The project has no external runtime dependencies or backend.
+After publishing, I tested the public page without needing a GitHub login. I checked that it loads over HTTPS, the timer starts and pauses, task items can be added and completed, the short-break mode works, and a running timer keeps its countdown after a reload. The project has no external runtime dependencies or backend.
+
+## AI assistance
+
+I used DeepSeek Harness to help plan the page and draft parts of the HTML, CSS, and JavaScript. I reviewed the generated code, adjusted the timer behavior, and tested the published controls myself. The checks above are the results I observed on the live page.
 
 ## Built with
 
